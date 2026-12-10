@@ -1,40 +1,41 @@
 # Tile Inventory
 
-Private carton-based tile inventory management for a tile shop.
+Private carton-based tile inventory for two administrators.
 
 ## Stack
 
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-- Designed for Vercel
+- Next.js App Router + TypeScript + Tailwind
+- Neon PostgreSQL (`DATABASE_URL`)
+- bcrypt password hashing + HTTP-only session cookies
 
-## Current phase
+## Auth
 
-**Frontend only with in-browser sample data.**
+- Username/password only (no Google / email login)
+- Owner: `olamilekan` (created via `/setup` first time)
+- Assistant: typically `olasubomi` (created by owner under Administrators)
+- No default passwords in source code
 
-- No database persistence yet (Neon PostgreSQL comes later)
-- No real authentication yet (Owner / Assistant is a demo selector only)
-- **No pricing, revenue, or payment tracking** — stock is measured in cartons only
+## Setup
+
+1. Apply `migrations/001_tile_inventory.sql` in the Neon SQL editor (if tables are missing columns, align carefully — script uses `IF NOT EXISTS`).
+2. Ensure Vercel has `DATABASE_URL`.
+3. Open `/setup` once to create the owner password.
+4. Sign in as owner and create the assistant under **Administrators**.
 
 ## Features
 
-- Dashboard: total designs, total cartons, low-stock alerts, recent sales
-- Designs: add, edit, delete, search by design code
-- Sizes: 25×40, 40×40, 30×60, 60×60, 60×120
-- Record sales (deducts cartons; blocks insufficient stock)
-- Restock and manual stock adjustment
-- Sales history: design code, size, cartons, date, recorded-by admin
+- Designs CRUD, search by code
+- Sales with transactional stock deduction (no overselling)
+- Restock / manual adjust + stock movement history
+- Dashboard: totals, low stock, recent sales/activity
+- Sales history without any pricing fields
 
-## Run locally
+## Scripts
 
 ```bash
 npm install
 npm run dev
+npm run lint
+npm run typecheck
+npm run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Deploy
-
-Push to GitHub and connect the repo on Vercel.

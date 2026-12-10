@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useInventory } from "@/lib/inventory-context";
+import { useAuth } from "@/lib/auth-context";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
@@ -11,12 +11,17 @@ const NAV = [
   { href: "/sales", label: "Record sale" },
   { href: "/stock", label: "Restock / adjust" },
   { href: "/history", label: "Sales history" },
+  { href: "/admins", label: "Administrators", ownerOnly: true },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { currentAdmin, setCurrentAdmin, admins } = useInventory();
+  const { admin, logout } = useAuth();
   const [open, setOpen] = useState(false);
+
+  if (pathname === "/login" || pathname === "/setup") {
+    return null;
+  }
 
   return (
     <>
@@ -54,7 +59,9 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4">
-          {NAV.map((item) => {
+          {NAV.filter(
+            (item) => !item.ownerOnly || admin?.role === "owner"
+          ).map((item) => {
             const active =
               item.href === "/"
                 ? pathname === "/"
@@ -77,22 +84,22 @@ export function Sidebar() {
         </nav>
 
         <div className="border-t border-slate-700 px-4 py-4">
-          <label className="mb-1 block text-xs text-slate-400">
-            Acting as (demo only — not real login)
-          </label>
-          <select
-            value={currentAdmin}
-            onChange={(e) =>
-              setCurrentAdmin(e.target.value as (typeof admins)[number])
-            }
-            className="w-full rounded-md border border-slate-600 bg-slate-800 px-2 py-2 text-sm text-white"
+          <p className="text-xs text-slate-400">Signed in as</p>
+          <p className="mt-0.5 text-sm font-medium text-white">
+            {admin?.username ?? "…"}
+            {admin?.role ? (
+              <span className="ml-2 text-xs font-normal text-slate-400">
+                ({admin.role})
+              </span>
+            ) : null}
+          </p>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="mt-3 w-full rounded-md border border-slate-600 px-2 py-2 text-sm text-slate-200 hover:bg-slate-800"
           >
-            {admins.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+            Sign out
+          </button>
         </div>
       </aside>
     </>

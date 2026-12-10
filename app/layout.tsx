@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { InventoryProvider } from "@/lib/inventory-context";
-import { SampleDataBanner } from "@/components/SampleDataBanner";
+import { AuthProvider } from "@/lib/auth-context";
 import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
@@ -31,15 +30,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-slate-50 text-slate-900">
-        <InventoryProvider>
-          <SampleDataBanner />
-          <div className="flex min-h-[calc(100vh-2.5rem)]">
+        <AuthProvider>
+          <div className="flex min-h-screen">
             <Sidebar />
             <main className="flex-1 overflow-x-hidden px-4 py-6 pt-16 lg:px-8 lg:pt-6">
               <div className="mx-auto max-w-6xl">{children}</div>
             </main>
           </div>
-        </InventoryProvider>
+        </AuthProvider>
       </body>
     </html>
   );

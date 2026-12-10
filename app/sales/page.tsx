@@ -1,37 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useInventory } from "@/lib/inventory-context";
+import type { TileDesign } from "@/lib/types";
+import { useAuth } from "@/lib/auth-context";
 
 export default function SalesPage() {
-  const { designs, recordSale, currentAdmin } = useInventory();
+  const { admin } = useAuth();
+  const [designs, setDesigns] = useState<TileDesign[]>([]);
   const [designId, setDesignId] = useState("");
   const [cartons, setCartons] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!designId && designs[0]) setDesignId(designs[0].id);
-  }, [designs, designId]);
+    fetch("/api/designs")
+      .then((r) => r.json())
+      .then((d) => {
+        setDesigns(d.designs || []);
+        if (d.designs?.[0]) setDesignId(d.designs[0].id);
+      })
+      .catch(() => setError("Failed to load designs"));
+  }, []);
 
   const selected = designs.find((d) => d.id === designId);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setBusy(true);
     setMessage(null);
     setError(null);
-    const result = recordSale({
-      designId,
-      cartonsSold: Number(cartons),
-    });
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const res = await fetch("/api/sales", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ designId, cartonsSold: Number(cartons) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Sale failed");
+      setMessage(
+        `Sale recorded by ${admin?.username}. Stock reduced for ${selected?.designCode}.`
+      );
+      setCartons(1);
+      const refreshed = await fetch("/api/designs").then((r) => r.json());
+      setDesigns(refreshed.designs || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setBusy(false);
     }
-    setMessage(
-      `Sale recorded by ${currentAdmin}. Stock reduced for ${selected?.designCode}.`
-    );
-    setCartons(1);
   }
 
   return (
@@ -39,8 +56,8 @@ export default function SalesPage() {
       <header>
         <h2 className="text-2xl font-semibold tracking-tight">Record sale</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Selling cartons deducts stock automatically. No prices or payments are
-          tracked.
+          Selling cartons deducts stock in a database transaction. Overselling
+          is blocked. No prices are recorded.
         </p>
       </header>
 
@@ -75,17 +92,11 @@ export default function SalesPage() {
             ))}
           </select>
         </label>
-
         {selected && (
           <p className="text-sm text-slate-600">
-            Available:{" "}
-            <strong>
-              {selected.cartonsInStock} carton
-              {selected.cartonsInStock === 1 ? "" : "s"}
-            </strong>
+            Available: <strong>{selected.cartonsInStock}</strong> cartons
           </p>
         )}
-
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-slate-700">
             Cartons sold
@@ -100,17 +111,12 @@ export default function SalesPage() {
             className="w-full rounded-lg border border-slate-300 px-3 py-2"
           />
         </label>
-
-        <p className="text-xs text-slate-500">
-          Recorded as: <strong>{currentAdmin}</strong> (demo selector in
-          sidebar)
-        </p>
-
         <button
           type="submit"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          disabled={busy || designs.length === 0}
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
-          Record sale
+          {busy ? "Saving…" : "Record sale"}
         </button>
       </form>
     </div>

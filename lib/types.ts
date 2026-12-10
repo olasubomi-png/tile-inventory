@@ -1,5 +1,3 @@
-/** Core domain types for carton-based tile inventory (no pricing). */
-
 export const TILE_SIZES = [
   "25x40",
   "40x40",
@@ -10,8 +8,13 @@ export const TILE_SIZES = [
 
 export type TileSize = (typeof TILE_SIZES)[number];
 
-export const ADMIN_NAMES = ["Owner", "Assistant"] as const;
-export type AdminName = (typeof ADMIN_NAMES)[number];
+export type AdminRole = "owner" | "assistant";
+
+export type AdminUser = {
+  id: string;
+  username: string;
+  role: AdminRole;
+};
 
 export type TileDesign = {
   id: string;
@@ -19,7 +22,7 @@ export type TileDesign = {
   size: TileSize;
   cartonsInStock: number;
   lowStockThreshold: number;
-  notes?: string;
+  notes?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -30,8 +33,24 @@ export type SaleRecord = {
   designCode: string;
   size: TileSize;
   cartonsSold: number;
-  recordedBy: AdminName;
+  recordedByUsername: string;
   soldAt: string;
 };
 
+export type StockMovement = {
+  id: string;
+  designId: string | null;
+  designCode: string;
+  size: string;
+  deltaCartons: number;
+  movementType: string;
+  note: string | null;
+  recordedByUsername: string;
+  createdAt: string;
+};
+
 export const DEFAULT_LOW_STOCK_THRESHOLD = 10;
+
+export function isTileSize(v: string): v is TileSize {
+  return (TILE_SIZES as readonly string[]).includes(v);
+}
