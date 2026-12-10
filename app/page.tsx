@@ -1,164 +1,123 @@
-"use client"; 
-import { useState } from "react";
+"use client";
 
-type Tile = {
-  id: number;
-  code: string;
-  size: string;
-  cartoons: string;
-};
+import Link from "next/link";
+import { StatCard } from "@/components/StatCard";
+import { useInventory } from "@/lib/inventory-context";
 
-const sizes = ["25x40", "40x40", "60x60", "30x60", "60x120",];
+function formatWhen(iso: string) {
+  return new Date(iso).toLocaleString();
+}
 
-export default function Home() {
-  const [tiles, setTiles] = useState<Tile[]>([]);
-  const [code, setCode] = useState("");
-  const [size, setSize] = useState("60x60");
-  const [cartoons, setCartoons] = useState("");
-  const [ search, setSearch ] = useState("");
+export default function DashboardPage() {
+  const { totalDesigns, totalCartons, lowStockDesigns, sales } = useInventory();
+  const recent = sales.slice(0, 5);
 
-  function addTile() {
-    if (code, trim() || !cartoons || Numbers(cartoons) <= 0) return;
+  return (
+    <div className="space-y-8">
+      <header>
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Dashboard
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Overview of designs and carton stock. Units are cartons only.
+        </p>
+      </header>
 
-    if (tiles.some((tile) => tile.code.toLowerCase() === code. trim().toLowerCase())) {
-      alert("This tile code already exists.");
-      return;
-    }
-    
-    setTiles((old) => [
-      ...old,
-      { id: Date.now(), code: code.trim()
-        , size, cartoons: Number(cartoons) },
-    ]);
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Tile designs" value={totalDesigns} />
+        <StatCard label="Cartons in stock" value={totalCartons} />
+        <StatCard
+          label="Low-stock designs"
+          value={lowStockDesigns.length}
+          tone={lowStockDesigns.length > 0 ? "warn" : "default"}
+          hint="At or below threshold"
+        />
+        <StatCard label="Sales recorded" value={sales.length} />
+      </div>
 
-    setCode("");
-    setcartoons("");
-  }
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="text-lg font-semibold text-slate-900">
+            Low-stock alerts
+          </h3>
+          <Link
+            href="/designs"
+            className="text-sm font-medium text-slate-700 hover:underline"
+          >
+            View designs
+          </Link>
+        </div>
+        {lowStockDesigns.length === 0 ? (
+          <p className="text-sm text-slate-500">No designs are low on stock.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {lowStockDesigns.map((d) => (
+              <li
+                key={d.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+              >
+                <div>
+                  <span className="font-semibold text-slate-900">
+                    {d.designCode}
+                  </span>
+                  <span className="ml-2 text-slate-500">{d.size}</span>
+                </div>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                  {d.cartonsInStock} carton
+                  {d.cartonsInStock === 1 ? "" : "s"} (threshold{" "}
+                  {d.lowStockThreshold})
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-  function sellTile(id: number) {
-    const amount = Number(prompt("Enter the number of cartoons to sell:"));
-    if (!Number.isInteger(amount) || amount <= 0) {
-
-      setTiles((old) =>
-        old.map((tile) =>
-          tile.id === id
-            ? { ...tile, cartons: Math.max(0, tile.cartoons - amount) }
-           : tile
-           )
-          );
-
-          const tile = tiles.find((tile) => tile.id === id);
-          if (tile && amount > tile.cartoons) {
-            alert("Not enough cartoons in stock.");
-          }
-        }
-
-        const totalCartoons = tiles.reduce((sum, tile) => sum + tile.cartoons, 0);
-        const lowstock = tiles.filter((tile) => tile.cartoons <= 10).length;
-
-        const filter = tiles.filter((tile) =>
-
-          tile.code.toLowerCase().includes(search.toLowerCase())
-        );
-
-        return (
-          <main style={{ minHeight: "100vh" , background: "#f4f6fa", color:  "#172033", padding: "32px", fontFamily: "Arial" }}>
-            <header style={{ marginBottom: 30 }}>
-              <p style={{ color: "#64748b", fontSize: 13 }}>TILE SHOP MANAGEMENT</p>
-              <h1 style={{ fontSize: 32, margin: "8px 0"}}>Inventory Dashboard</h1>
-              <p style={{ color: "#64748b", }}>Manage tile designs, sizes, and stock levels with ease.</p>
-            </header>
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 32 }}>
-              {[
-                ["total designs", tiles.length],
-                ["total cartoons", totalCartoons],
-                ["low stock designs", lowstock],
-                 ].map(([label, value]) => (
-                  <div key={label} style={{ background: "white", padding: 24, borderRadius: 12, boxShadow: "0 2px 8px #00000008" }}>
-                    <p style={{ color: "#64748b", }>{label}</p>
-                    <h2 style={{ fontSize: 30 }>{value}</h2>
-                  </div>
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="text-lg font-semibold text-slate-900">Recent sales</h3>
+          <Link
+            href="/history"
+            className="text-sm font-medium text-slate-700 hover:underline"
+          >
+            Full history
+          </Link>
+        </div>
+        {recent.length === 0 ? (
+          <p className="text-sm text-slate-500">No sales recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">Date</th>
+                  <th className="py-2 pr-4 font-medium">Design</th>
+                  <th className="py-2 pr-4 font-medium">Size</th>
+                  <th className="py-2 pr-4 font-medium">Cartons</th>
+                  <th className="py-2 font-medium">Recorded by</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {recent.map((s) => (
+                  <tr key={s.id}>
+                    <td className="py-2.5 pr-4 text-slate-600">
+                      {formatWhen(s.soldAt)}
+                    </td>
+                    <td className="py-2.5 pr-4 font-medium text-slate-900">
+                      {s.designCode}
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-600">{s.size}</td>
+                    <td className="py-2.5 pr-4 text-slate-900">
+                      {s.cartonsSold}
+                    </td>
+                    <td className="py-2.5 text-slate-600">{s.recordedBy}</td>
+                  </tr>
                 ))}
-            </section>
-
-            <section style={{ background: "white", padding: 24, borderRadius: 12, marginBottom: 24 }}>
-              <h2 style={{ fontSize: 21, marginBottom: 20 }}>Add New Tile Design</h2>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
-                <input placeholder="Tile Code" value={code} onChange={(e) => setCode(e.target.value)} style={{ inputStyle }} />
-                
-                <select value={size} onChange={(e) => setSize(e.target.value)} style={{ inputStyle }}>
-                  {sizes.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-
-                <input type="number" min={1} placeholder="Number of Cartoons" value={cartoons} onChange={(e) => setCartoons(e.target.value)} style={{ inputStyle }} />
-
-                <button onClick={addTile} style={{buttonStyle}}>+ Add design</button>
-              </div>
-            </section>
-
-            <section style={{ background: "white", padding: 24, borderRadius: 12 }}>
-              <h2 style={{ fontSize: 21, marginBottom: 18 }}>Tile Inventory</h2>
-
-              <input placeholder="Search by tile code" value={search} onChange={(e) => setSearch(e.target.value)} style={{ ...inputStyle, width: "100%", boxSizing: "border-box", marginBottom: 20 }} />
-
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                  <thead>
-                    <tr style={{ background: "#f1f5f9" }}>
-                      {["design code", "size", "cartoons in stock", "status", "actions"].map((heading) => (
-                        <th key={heading} style={{cellstyle}}>{heading}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filter.map((tile) => (
-                      <tr key={tile.id}
-                        <td style={{cellstyle}}>{tile.code}</td>
-                        <td style={{cellstyle}}>{tile.size}</td>
-                        <td style={{cellstyle}}>{tile.cartoons}</td>
-                        <td style={{cellstyle}}>
-                          <span style={{ color: tile.cartoons === 0 ? "#dc2626" : tile.cartoons <= 10 ? "#d97706" : "#16a34a" }}>
-                            {tile.cartoons === 0 ? "Out of stock" : tile.cartoons <= 10 ? "Low stock" : "In stock"}
-                          </span>
-                        </td>
-                        <td style={{cellstyle}}>
-                          <button onClick={() => sellTile(tile.id)} style={{ ...buttonStyle}>Record Sale</button>
-                        </td>
-                      </tr>
-                    ))}
-                    {filter.length === 0 && (
-                      <tr><td colSpan={5} style={{ ...cellstyle, textAlign: "center", color: "#64748b" }}>No tiles found</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <p style={{ color: "#64748b", fontSize: 12, marginTop: 24 }}>Tile Inventory Management Stock quantities are measured in cartons</p>
-          </main>
-        );
-      }
-
-      const inputStyle = {
-        padding: "13px",
-        border: "1px solid #dbe1ea",
-        borderRadius: "8",
-        fontSize: "14",
-        background: "white",
-      };
-
-      const buttonStyle = {
-        padding: "12px 18px",
-        background: "#2457d6",
-        color: "white",
-        border: "none",
-        borderRadius: "8",
-        cursor: "pointer",
-        fonyweight: "bold as const",
-      };
-
-      const cellstyle = {
-        padding: 14,
-        borderBottom: "1px solid #e5eaf0",
-        fontSize: 14,
-      };
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

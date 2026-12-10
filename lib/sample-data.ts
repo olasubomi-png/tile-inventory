@@ -1,0 +1,96 @@
+import type { SaleRecord, TileDesign } from "./types";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "./types";
+
+/** Temporary in-memory sample data — not persisted. */
+export const SAMPLE_DESIGNS: TileDesign[] = [
+  {
+    id: "d1",
+    designCode: "TL-2501",
+    size: "25x40",
+    cartonsInStock: 48,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Gloss white subway",
+    createdAt: "2026-11-01T09:00:00.000Z",
+    updatedAt: "2026-12-08T11:20:00.000Z",
+  },
+  {
+    id: "d2",
+    designCode: "TL-4040-A",
+    size: "40x40",
+    cartonsInStock: 8,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Matte grey — low stock",
+    createdAt: "2026-11-05T10:00:00.000Z",
+    updatedAt: "2026-12-09T08:15:00.000Z",
+  },
+  {
+    id: "d3",
+    designCode: "TL-3060-B",
+    size: "30x60",
+    cartonsInStock: 22,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Beige stone look",
+    createdAt: "2026-11-10T12:00:00.000Z",
+    updatedAt: "2026-12-07T16:40:00.000Z",
+  },
+  {
+    id: "d4",
+    designCode: "TL-6060-C",
+    size: "60x60",
+    cartonsInStock: 5,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Polished marble effect",
+    createdAt: "2026-11-12T14:00:00.000Z",
+    updatedAt: "2026-12-09T10:00:00.000Z",
+  },
+  {
+    id: "d5",
+    designCode: "TL-60120-D",
+    size: "60x120",
+    cartonsInStock: 16,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Large format wood grain",
+    createdAt: "2026-11-18T09:30:00.000Z",
+    updatedAt: "2026-12-06T13:10:00.000Z",
+  },
+  {
+    id: "d6",
+    designCode: "TL-4040-E",
+    size: "40x40",
+    cartonsInStock: 35,
+    lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
+    notes: "Black slate",
+    createdAt: "2026-11-20T11:00:00.000Z",
+    updatedAt: "2026-12-05T09:00:00.000Z",
+  },
+];
+
+export const SAMPLE_SALES: SaleRecord[] = [
+  {
+    id: "s1",
+    designId: "d1",
+    designCode: "TL-2501",
+    size: "25x40",
+    cartonsSold: 4,
+    recordedBy: "Owner",
+    soldAt: "2026-12-08T11:20:00.000Z",
+  },
+  {
+    id: "s2",
+    designId: "d2",
+    designCode: "TL-4040-A",
+    size: "40x40",
+    cartonsSold: 2,
+    recordedBy: "Assistant",
+    soldAt: "2026-12-09T08:15:00.000Z",
+  },
+  {
+    id: "s3",
+    designId: "d4",
+    designCode: "TL-6060-C",
+    size: "60x60",
+    cartonsSold: 3,
+    recordedBy: "Owner",
+    soldAt: "2026-12-09T10:00:00.000Z",
+  },
+];
