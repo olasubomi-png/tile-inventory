@@ -1,8 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+
+/** UI-only hint from typed username — not used for authorization. */
+function accountLabelForUsername(raw: string): string | null {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "olamilekan") return "Owner account";
+  if (normalized === "olasubomi") return "Assistant account";
+  return null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +20,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const accountLabel = useMemo(
+    () => accountLabelForUsername(username),
+    [username]
+  );
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -68,6 +81,12 @@ export default function LoginPage() {
               className="w-full rounded-lg border border-slate-300 px-3 py-2"
             />
           </label>
+          {accountLabel ? (
+            <p className="text-sm text-slate-600" aria-live="polite">
+              Signing in as:{" "}
+              <span className="font-medium text-slate-900">{accountLabel}</span>
+            </p>
+          ) : null}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
               Password
